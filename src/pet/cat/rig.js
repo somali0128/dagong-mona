@@ -20,10 +20,10 @@
   const defs = `
   <defs>
     <linearGradient id="body" x1="0" y1="130" x2="0" y2="310" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${C.furLight}"/><stop offset="1" stop-color="${C.furShade}"/>
+      <stop offset="0" stop-color="${C.fur}"/><stop offset="1" stop-color="${C.furShade}"/>
     </linearGradient>
     <radialGradient id="headG" cx="200" cy="80" r="96" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${C.furLight}"/><stop offset=".8" stop-color="${C.fur}"/><stop offset="1" stop-color="${C.furShade}"/>
+      <stop offset="0" stop-color="${C.furLight}"/><stop offset="1" stop-color="${C.fur}"/>
     </radialGradient>
     <linearGradient id="leg" x1="0" y1="210" x2="0" y2="320" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="${C.fur}"/><stop offset="1" stop-color="#FCE6CC"/>
@@ -54,10 +54,12 @@
     </g>`;
   }
 
+  // a chubby, solid, fluffy loaf; the keyboard hides her lap
+  const BODY_PATH = 'M150 140 C 112 160 96 214 100 262 C 102 288 108 304 114 316 L 286 316 C 292 304 298 288 300 262'
+    + ' C 304 214 288 160 250 140 Z';
+
   function body() {
-    // a chubby, solid, fluffy loaf; the keyboard hides her lap
-    const d = 'M150 140 C 112 160 96 214 100 262 C 102 288 108 304 114 316 L 286 316 C 292 304 298 288 300 262'
-      + ' C 304 214 288 160 250 140 Z';
+    const d = BODY_PATH;
     return `
     <g id="torso">
       <path d="${d}" fill="url(#body)" stroke="${C.line}" stroke-width="${OL}" ${R}/>
@@ -94,8 +96,8 @@
     // small blue bean
     return `
       <g id="eye${s}" style="transform-origin:${cx}px 100px">
-        <ellipse cx="${cx}" cy="100" rx="7.5" ry="9" fill="${C.eye}"/>
-        <ellipse cx="${cx - 2.4}" cy="96.5" rx="2.6" ry="3" fill="#FFFFFF"/>
+        <ellipse cx="${cx}" cy="100" rx="8.6" ry="7.6" fill="${C.eye}"/>
+        <ellipse cx="${cx - 2.8}" cy="97.4" rx="2.8" ry="2.5" fill="#FFFFFF"/>
       </g>`;
   }
 
@@ -123,7 +125,13 @@
         <path d="M194 25 Q 192 10 202 4 Q 200 14 208 18 Q 203 21 204 26" fill="${C.fur}" stroke="${C.line}" stroke-width="3.5" ${R}/>
       </g>
       <clipPath id="headClip"><path d="${HEAD_PATH}"/></clipPath>
-      <path d="${HEAD_PATH}" fill="url(#headG)" stroke="${C.line}" stroke-width="${OL}" ${R}/>
+      <!-- the head's outline is left out where it sits on her body: head and body are one fluffy piece -->
+      <mask id="chinMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="600" style="mask-type:luminance">
+        <rect x="-100" y="-100" width="600" height="600" fill="#fff"/>
+        <path d="${BODY_PATH}" fill="#000" stroke="#000" stroke-width="2"/>
+      </mask>
+      <path d="${HEAD_PATH}" fill="url(#headG)"/>
+      <path d="${HEAD_PATH}" fill="none" stroke="${C.line}" stroke-width="${OL}" ${R} mask="url(#chinMask)"/>
       <g clip-path="url(#headClip)">
         <!-- tabby stripes on the top of her head -->
         <path d="M186 30 Q 188 44 190 54 M200 26 L 200 56 M214 30 Q 212 44 210 54 M170 38 Q 176 46 178 54 M230 38 Q 224 46 222 54"
