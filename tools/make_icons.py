@@ -16,7 +16,7 @@ HTML = """<!DOCTYPE html><html><body style="margin:0;background:transparent">
   const svg = document.getElementById('rig');
   // keep only the head (plus back hair) and frame it
   ['tail','torso','keyboard','mouseWrap','armL','armR','ahoge'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
-  svg.setAttribute('viewBox', '114 -18 172 172');
+  svg.setAttribute('viewBox', '96 -6 208 208');
   svg.style.width = '512px'; svg.style.height = '512px';
 </script></body></html>"""
 
