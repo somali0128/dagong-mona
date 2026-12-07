@@ -75,7 +75,10 @@
       const o = s === 'L' ? '152px 62px' : '248px 62px';
       return `
       <g id="ear${s}" style="transform-origin:${o}"><g ${f}>
-        <path d="M122 76 C 116 46 122 16 138 4 C 160 10 178 26 188 42 Z" fill="${C.earOut}" stroke="${C.line}" stroke-width="${OL}" ${R}/>
+        <!-- same fur as the face, reaching down into the head so the head's outline is covered:
+             the ear grows out of the head with no line at the join -->
+        <path d="M122 76 C 116 46 122 16 138 4 C 160 10 178 26 188 42 L 194 58 Q 156 70 126 92 Z" fill="url(#headG)"/>
+        <path d="M122 76 C 116 46 122 16 138 4 C 160 10 178 26 188 42" fill="none" stroke="${C.line}" stroke-width="${OL}" ${R}/>
         <path d="M134 62 C 132 42 136 26 144 20 C 156 26 166 36 172 46 C 160 52 146 56 134 62 Z" fill="${C.earIn}"/>
         <path d="M142 52 q 6 -3 9 3 M146 40 q 6 -2 8 4 M153 58 q 5 -4 10 -2" fill="none" stroke="#FFF3E3" stroke-width="2.2" ${R} opacity=".85"/>
       </g></g>`;
@@ -119,7 +122,6 @@
       <g id="ahoge" style="transform-origin:200px 24px">
         <path d="M194 25 Q 192 10 202 4 Q 200 14 208 18 Q 203 21 204 26" fill="${C.fur}" stroke="${C.line}" stroke-width="3.5" ${R}/>
       </g>
-      ${ears()}
       <clipPath id="headClip"><path d="${HEAD_PATH}"/></clipPath>
       <path d="${HEAD_PATH}" fill="url(#headG)" stroke="${C.line}" stroke-width="${OL}" ${R}/>
       <g clip-path="url(#headClip)">
@@ -127,7 +129,8 @@
         <path d="M186 30 Q 188 44 190 54 M200 26 L 200 56 M214 30 Q 212 44 210 54 M170 38 Q 176 46 178 54 M230 38 Q 224 46 222 54"
           fill="none" stroke="${C.stripe}" stroke-width="5" ${R}/>
         <g id="faceMove">${face()}</g>
-      </g>`;
+      </g>
+      ${ears()}`;
   }
 
   function keyboardShell() {
