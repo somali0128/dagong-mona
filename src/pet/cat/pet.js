@@ -90,10 +90,12 @@
     cuff.setAttribute('transform', `rotate(${(ang + 90).toFixed(1)} ${wrist.x.toFixed(1)} ${wrist.y.toFixed(1)})`);
     const h = hands[side];
     const squash = 1 - h.press * 0.22;
-    const hEl = g.querySelector('.hand');
-    hEl.setAttribute('cx', hand.x); hEl.setAttribute('cy', hand.y);
     const HS = RIG.HAND || { rx: 10.5, ry: 9 };
-    hEl.setAttribute('ry', (HS.ry * squash).toFixed(2)); hEl.setAttribute('rx', (HS.rx * (1 + h.press * 0.12)).toFixed(2));
+    // (a rig may draw the paw twice: outline underneath the leg, fill on top, so no seam shows)
+    g.querySelectorAll('.hand').forEach((hEl) => {
+      hEl.setAttribute('cx', hand.x); hEl.setAttribute('cy', hand.y);
+      hEl.setAttribute('ry', (HS.ry * squash).toFixed(2)); hEl.setAttribute('rx', (HS.rx * (1 + h.press * 0.12)).toFixed(2));
+    });
     const hi = g.querySelector('.handHi');
     hi.setAttribute('cx', hand.x - 3); hi.setAttribute('cy', hand.y - 3 * squash);
   }
@@ -339,8 +341,11 @@
 
     // arms follow the (rotated) shoulders
     ['L', 'R'].forEach((s) => {
-      const sh = rotPt({ x: SHOULDER[s].x, y: SHOULDER[s].y + breathe + dip }, st.lean);
       const h = hands[s];
+      // the armpit slides a little with the paw, so the whole shoulder works when she reaches
+      const fol = RIG.SHOULDER_FOLLOW || 0;
+      const shx = clamp((h.x - REST[s].x) * fol, -24, 24), shy = clamp((h.y - REST[s].y) * fol * 0.5, -8, 12);
+      const sh = rotPt({ x: SHOULDER[s].x + shx, y: SHOULDER[s].y + shy + breathe + dip }, st.lean);
       drawArm(s, sh, { x: h.x, y: h.y + h.press * 3 });
     });
   }

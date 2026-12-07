@@ -9,7 +9,7 @@
   const C = {
     line: '#B8743F',          // soft warm brown
     fur: '#FFF3E3', furLight: '#FFFAF2', furShade: '#FBE0C2',
-    stripe: '#F1B072', earOut: '#F6C08A', earIn: '#FFE6CC',
+    stripe: '#F1B072', earOut: '#E9CBA8', earIn: '#B98455',
     eye: '#6CC0EA', nose: '#F3A0A6', mouthIn: '#F08C9C', tongue: '#F7B3C0',
     blush: '#F9B9BE', bean: '#F7AFC0',
   };
@@ -29,7 +29,13 @@
       <stop offset="0" stop-color="${C.fur}"/><stop offset="1" stop-color="#FCE6CC"/>
     </linearGradient>
     <!-- the legs grow out of the body: their outline fades in below the shoulders -->
-    <linearGradient id="legFade" x1="0" y1="244" x2="0" y2="272" gradientUnits="userSpaceOnUse">
+    <!-- a faint brown wash over her face, deepest around the nose -->
+    <radialGradient id="faceTan" cx="200" cy="112" r="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D9A877" stop-opacity=".42"/>
+      <stop offset=".6" stop-color="#E2B98E" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#E2B98E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="legFade" x1="0" y1="206" x2="0" y2="242" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
     </linearGradient>
     <mask id="legMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="600" style="mask-type:alpha">
@@ -71,7 +77,7 @@
       <g id="ear${s}" style="transform-origin:${o}"><g ${f}>
         <path d="M122 76 C 116 46 122 16 138 4 C 160 10 178 26 188 42 Z" fill="${C.earOut}" stroke="${C.line}" stroke-width="${OL}" ${R}/>
         <path d="M134 62 C 132 42 136 26 144 20 C 156 26 166 36 172 46 C 160 52 146 56 134 62 Z" fill="${C.earIn}"/>
-        <path d="M142 50 q 6 -2 8 4 M146 38 q 6 -1 7 4 M152 56 q 4 -4 9 -2" fill="none" stroke="${C.stripe}" stroke-width="2.4" ${R}/>
+        <path d="M142 52 q 6 -3 9 3 M146 40 q 6 -2 8 4 M153 58 q 5 -4 10 -2" fill="none" stroke="#FFF3E3" stroke-width="2.2" ${R} opacity=".85"/>
       </g></g>`;
     };
     return ear('L') + ear('R');
@@ -92,6 +98,7 @@
 
   function face() {
     return `
+      <ellipse cx="200" cy="112" rx="70" ry="52" fill="url(#faceTan)"/>
       <ellipse cx="160" cy="122" rx="15" ry="8" fill="${C.blush}" opacity=".55"/>
       <ellipse cx="240" cy="122" rx="15" ry="8" fill="${C.blush}" opacity=".55"/>
       <!-- cheek stripes -->
@@ -149,14 +156,16 @@
     // stubby legs; pet.js fills in the paths every frame and stretches them when she reaches
     const arm = (s) => `
       <g id="arm${s}">
+        <!-- outlines first (leg + paw), then the fills on top: the paw flows out of the leg with no seam -->
         <g mask="url(#legMask)">
           <path class="armOutline" d="" fill="none" stroke="${C.line}" stroke-width="${26 + OL * 2}" stroke-linecap="round"/>
           <path class="gloveOutline" d="" fill="none" stroke="${C.line}" stroke-width="${26 + OL * 2}" stroke-linecap="round"/>
+          <ellipse class="hand" cx="0" cy="0" rx="16" ry="12" fill="${C.line}" stroke="${C.line}" stroke-width="${OL * 2}"/>
         </g>
         <path class="armFill" d="" fill="none" stroke="url(#leg)" stroke-width="26" stroke-linecap="round"/>
         <path class="gloveFill" d="" fill="none" stroke="url(#leg)" stroke-width="26" stroke-linecap="round"/>
         <ellipse class="cuff" cx="0" cy="0" rx="0" ry="0" style="display:none"/>
-        <ellipse class="hand" cx="0" cy="0" rx="16" ry="12" fill="${C.fur}" stroke="${C.line}" stroke-width="${OL}"/>
+        <ellipse class="hand" cx="0" cy="0" rx="16" ry="12" fill="#FCE6CC"/>
         <ellipse class="handHi" cx="0" cy="0" rx="4.5" ry="3.4" fill="${C.bean}"/>
       </g>`;
     return arm('L') + arm('R');
@@ -186,7 +195,8 @@
   global.QQRig = {
     build, VB, HAND: { rx: 16, ry: 12 }, FACE_AMP: 0.45,
     // shoulders low on her round body: the legs are short stubs until she reaches for something
-    SHOULDER: { L: { x: 166, y: 252 }, R: { x: 234, y: 252 } },
+    SHOULDER: { L: { x: 160, y: 206 }, R: { x: 240, y: 206 } },
+    SHOULDER_FOLLOW: 0.25,
     REST: { L: { x: 168, y: 290 }, R: { x: 232, y: 290 } },
     skin: 'mona',
   };
