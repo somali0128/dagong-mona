@@ -41,8 +41,8 @@
   const talkParts = Array.from(document.querySelectorAll('[data-talk]'));
 
   // ---------- rig state ----------
-  const SHOULDER = { L: { x: 154, y: 260 }, R: { x: 246, y: 260 } };
-  const REST = { L: { x: 172, y: 300 }, R: { x: 228, y: 300 } };
+  const SHOULDER = RIG.SHOULDER || { L: { x: 154, y: 260 }, R: { x: 246, y: 260 } };
+  const REST = RIG.REST || { L: { x: 172, y: 300 }, R: { x: 228, y: 300 } };
   const PIVOT = { x: 200, y: 340 };
   const MOUSE_HOME = { x: 66, y: 322 };
 

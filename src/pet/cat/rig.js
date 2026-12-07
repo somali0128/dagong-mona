@@ -1,165 +1,178 @@
-/* 打工Mona — Mona the cat (vector, soft & round).
- * viewBox 0 -18 400 378. A chubby cream cat lying behind the keyboard, Clack-Clack style:
- * big flat Persian face with fluffy cheeks, ginger forehead with tabby stripes, orange-tipped
- * ears, round blue eyes, pink nose, ω mouth, and two fat paws that press the keys.
- * Element ids match what pet.js animates.
+/* 打工Mona — Mona the cat, drawn in the Clack-Clack style: a flat, softly shaded cat sitting
+ * upright behind the keyboard, thin warm outline, colour-point gradients, long front legs that
+ * reach down to tap the keys (and stretch over to the mouse).
+ * Mona: cream long-haired Persian, ginger ears and ginger mask around the nose, faint tabby
+ * stripes on the forehead, fluffy cheeks and chest, round blue eyes, a soft ω mouth.
+ * viewBox 0 -18 400 378. Element ids match what pet.js animates.
  */
 (function (global) {
   const C = {
-    line: '#6E4A35',      // warm brown outline
-    fur: '#FFF6EA',       // cream
-    furShade: '#F6E3CC',
-    ginger: '#F2C38E',    // forehead / ear colour
-    stripe: '#E39A52',
-    earIn: '#F7B5AE',
-    eye: '#3E6E9E', eyeLight: '#7DB3DE', pupil: '#1D2F45', eyeLine: '#2A3548',
-    nose: '#F29AA0', mouthIn: '#E06C78', blush: '#F7A8B0',
+    line: '#6B5242',
+    fur: '#F8EEDF', furLight: '#FFF9F0', furShade: '#EAD9C2',
+    ginger: '#E8AE72', gingerDeep: '#D98F4E',
+    earIn: '#F4B9A8',
+    eye: '#69B9E8', eyeDeep: '#3C8CC4', pupil: '#2A2420',
+    nose: '#E9939A', mouthIn: '#D9707C',
   };
   const VB = { x: 0, y: -18, w: 400, h: 378 };
-  const LW = 5;
+  const OL = 1.8; // outline width (thin, like Clack-Clack)
 
-  // fluffy Persian head: smooth round top, then a ruff of fur tufts around the cheeks and chin
-  const HEAD = (() => {
-    const cx = 200, cy = 162, rx = 112, ry = 90;
-    const P = (deg, k = 1) => {
-      const a = (deg * Math.PI) / 180;
-      return [cx + Math.cos(a) * rx * k * (1 + 0.06 * Math.max(0, Math.sin(a))), cy + Math.sin(a) * ry * k];
-    };
-    const f = (v) => v.toFixed(1);
-    let d = '';
-    const start = P(-8);
-    d += `M${f(start[0])} ${f(start[1])}`;
-    // ruff: tufts from the right cheek, under the chin, to the left cheek
-    const n = 11;
-    for (let i = 0; i < n; i++) {
-      const a0 = -8 + (196 / n) * i, a1 = -8 + (196 / n) * (i + 1);
-      const mid = (a0 + a1) / 2;
-      const c = P(mid, 1.1), e = P(a1);
-      d += ` Q${f(c[0])} ${f(c[1])} ${f(e[0])} ${f(e[1])}`;
-    }
-    // smooth top back to the start
-    const l = P(188), r = start;
-    d += ` C ${f(l[0] - 4)} ${f(cy - 40)} ${f(cx - 70)} ${f(cy - ry - 6)} ${cx} ${f(cy - ry - 4)}`;
-    d += ` C ${f(cx + 70)} ${f(cy - ry - 6)} ${f(r[0] + 4)} ${f(cy - 40)} ${f(r[0])} ${f(r[1])} Z`;
-    return d;
-  })();
+  const defs = `
+  <defs>
+    <!-- ginger colour-point mask around the nose and muzzle -->
+    <radialGradient id="mask" cx="200" cy="84" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${C.ginger}" stop-opacity=".95"/>
+      <stop offset=".55" stop-color="${C.ginger}" stop-opacity=".45"/>
+      <stop offset="1" stop-color="${C.ginger}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cap" cx="200" cy="10" r="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${C.ginger}" stop-opacity=".7"/>
+      <stop offset="1" stop-color="${C.ginger}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${C.gingerDeep}"/><stop offset="1" stop-color="${C.ginger}"/>
+    </linearGradient>
+    <!-- legs: cream, a little warmer toward the paws -->
+    <linearGradient id="leg" x1="0" y1="150" x2="0" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${C.fur}"/><stop offset=".7" stop-color="${C.fur}"/><stop offset="1" stop-color="#EFD3B0"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="100" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="${C.furLight}"/><stop offset="1" stop-color="${C.furShade}"/>
+    </linearGradient>
+    <radialGradient id="eyeG" cx=".5" cy=".4" r=".6">
+      <stop offset="0" stop-color="#9AD6F7"/><stop offset=".7" stop-color="${C.eye}"/><stop offset="1" stop-color="${C.eyeDeep}"/>
+    </radialGradient>
+    <!-- the legs grow out of the body: their outline fades in below the shoulders -->
+    <linearGradient id="legFade" x1="0" y1="150" x2="0" y2="215" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="legMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="600" style="mask-type:alpha">
+      <rect x="-100" y="-100" width="600" height="600" fill="url(#legFade)"/>
+    </mask>
+    <linearGradient id="tailG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${C.fur}"/><stop offset="1" stop-color="${C.ginger}"/>
+    </linearGradient>
+  </defs>`;
 
   function tail() {
-    // a fluffy tail curling up on her right, behind the body
-    const d = 'M276 334 C 330 338 356 302 350 264 C 347 242 330 236 322 250';
+    // a big fluffy plume curling out on her right
+    const d = 'M262 262 C 300 278 338 268 352 236 C 362 212 352 186 336 182';
     return `
-    <g id="tail" style="transform-origin:276px 334px">
-      <path d="${d}" fill="none" stroke="${C.line}" stroke-width="40" stroke-linecap="round"/>
-      <path d="${d}" fill="none" stroke="${C.fur}" stroke-width="31" stroke-linecap="round"/>
-      <path d="M332 330 Q 341 322 344 310 M346 290 Q 352 283 352 272" fill="none" stroke="${C.ginger}" stroke-width="7" stroke-linecap="round"/>
+    <g id="tail" style="transform-origin:262px 262px">
+      <path d="${d}" fill="none" stroke="${C.line}" stroke-width="${30 + OL * 2}" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="url(#tailG)" stroke-width="30" stroke-linecap="round"/>
+      <path d="M292 272 q 6 -6 6 -14 M318 268 q 6 -8 4 -16 M340 244 q 8 -4 10 -12" fill="none" stroke="${C.furShade}" stroke-width="2.2" stroke-linecap="round"/>
     </g>`;
   }
 
   function body() {
-    // her round loaf of a body; the keyboard hides most of it
-    const d = 'M108 338 C 98 290 114 236 156 224 L 244 224 C 286 236 302 290 292 338 Z';
+    // pear-shaped seated body; the keyboard hides her lap
+    const d = 'M168 98 C 140 124 116 196 116 262 C 116 284 120 300 124 312 L 276 312 C 280 300 284 284 284 262 C 284 196 260 124 232 98 Z';
     return `
     <g id="torso">
-      <path d="${d}" fill="${C.fur}" stroke="${C.line}" stroke-width="${LW}" stroke-linejoin="round"/>
-      <path d="M150 250 Q 200 280 250 250" fill="none" stroke="${C.furShade}" stroke-width="10" stroke-linecap="round"/>
+      <path d="${d}" fill="url(#body)" stroke="${C.line}" stroke-width="${OL}" stroke-linejoin="round"/>
+      <!-- fluffy chest ruff -->
+      <path d="M160 110 Q 168 136 178 128 Q 184 146 194 136 Q 200 152 206 136 Q 216 146 222 128 Q 232 136 240 110 Z" fill="${C.furLight}"/>
+      <path d="M150 196 q 4 10 2 22 M250 196 q -4 10 -2 22" fill="none" stroke="${C.furShade}" stroke-width="2" stroke-linecap="round"/>
     </g>`;
   }
 
   function ears() {
     const ear = (s) => {
       const f = s === 'L' ? '' : 'transform="translate(400 0) scale(-1 1)"';
-      const o = s === 'L' ? '118px 112px' : '282px 112px';
+      const o = s === 'L' ? '160px 30px' : '240px 30px';
       return `
       <g id="ear${s}" style="transform-origin:${o}"><g ${f}>
-        <path d="M98 128 Q 98 80 112 58 Q 140 66 166 90 Z" fill="${C.ginger}" stroke="${C.line}" stroke-width="${LW}" stroke-linejoin="round"/>
-        <path d="M110 114 Q 111 86 119 74 Q 136 80 152 94 Z" fill="${C.earIn}"/>
-        <path d="M117 96 l 7 4 M 120 84 l 6 5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+        <path d="M140 40 Q 140 4 150 -8 Q 170 2 184 20 Z" fill="url(#ear)" stroke="${C.line}" stroke-width="${OL}" stroke-linejoin="round"/>
+        <path d="M148 30 Q 148 10 153 2 Q 165 9 174 21 Z" fill="${C.earIn}" opacity=".85"/>
+        <path d="M150 22 l 6 3 M 152 12 l 5 4" stroke="#FFF6EA" stroke-width="1.4" stroke-linecap="round"/>
       </g></g>`;
     };
     return ear('L') + ear('R');
   }
 
+  // round Persian head with fluffy cheek tufts
+  const HEAD_PATH = 'M200 6 C 236 6 262 26 264 56 L 272 62 L 264 68 C 266 76 266 84 262 90 L 268 98 L 256 100'
+    + ' C 246 114 226 122 200 122 C 174 122 154 114 144 100 L 132 98 L 138 90 C 134 84 134 76 136 68 L 128 62 L 136 56'
+    + ' C 138 26 164 6 200 6 Z';
+
   function eye(s, cx) {
     return `
-      <g id="eye${s}" style="transform-origin:${cx}px 176px">
-        <circle cx="${cx}" cy="176" r="19" fill="${C.eye}" stroke="${C.eyeLine}" stroke-width="3"/>
-        <circle cx="${cx}" cy="180" r="12.5" fill="${C.eyeLight}"/>
-        <circle cx="${cx}" cy="177" r="8" fill="${C.pupil}"/>
-        <circle cx="${cx - 6}" cy="169" r="5.6" fill="#FFFFFF"/>
-        <circle cx="${cx + 6}" cy="184" r="2.6" fill="#FFFFFF"/>
+      <g id="eye${s}" style="transform-origin:${cx}px 66px">
+        <ellipse cx="${cx}" cy="66" rx="14" ry="13" fill="url(#eyeG)" stroke="${C.line}" stroke-width="1.6"/>
+        <ellipse cx="${cx}" cy="67" rx="4.6" ry="9" fill="${C.pupil}"/>
+        <circle cx="${cx - 5}" cy="61" r="3.2" fill="#FFFFFF"/>
+        <circle cx="${cx + 4}" cy="72" r="1.5" fill="#FFFFFF" opacity=".9"/>
       </g>`;
   }
 
   function face() {
     return `
-      <ellipse cx="132" cy="207" rx="16" ry="8.5" fill="${C.blush}" opacity=".55"/>
-      <ellipse cx="268" cy="207" rx="16" ry="8.5" fill="${C.blush}" opacity=".55"/>
-      <!-- the ginger bridge of her flat nose -->
-      <ellipse cx="200" cy="186" rx="11" ry="15" fill="${C.ginger}" opacity=".7"/>
-      <g id="eyes">${eye('L', 158)}${eye('R', 242)}</g>
-      <path d="M191 195 Q 200 191 209 195 Q 205 203 200 205 Q 195 203 191 195 Z" fill="${C.nose}" stroke="#8E5A4A" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M200 205 L 200 209" stroke="${C.line}" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="200" cy="86" rx="40" ry="30" fill="url(#mask)"/>
+      <ellipse cx="160" cy="88" rx="10" ry="5.5" fill="#F6A7AE" opacity=".45"/>
+      <ellipse cx="240" cy="88" rx="10" ry="5.5" fill="#F6A7AE" opacity=".45"/>
+      <g id="eyes">${eye('L', 174)}${eye('R', 226)}</g>
+      <path d="M195 81 Q 200 78 205 81 Q 203 86 200 87 Q 197 86 195 81 Z" fill="${C.nose}" stroke="${C.line}" stroke-width="1"/>
+      <path d="M200 87 L 200 90" stroke="${C.line}" stroke-width="1.4" stroke-linecap="round"/>
       <g id="mouth">
-        <path id="mouthIdle" d="M186 208 Q 193 217 200 209 Q 207 217 214 208" fill="none" stroke="${C.line}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path id="mouthOpen" style="display:none" d="M187 208 Q 200 232 213 208 Q 206 214 200 209 Q 194 214 187 208 Z" fill="${C.mouthIn}" stroke="${C.line}" stroke-width="3" stroke-linejoin="round"/>
+        <path id="mouthIdle" d="M193 90 Q 196.5 95 200 90 Q 203.5 95 207 90" fill="none" stroke="${C.line}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="mouthOpen" style="display:none" d="M193 90 Q 200 104 207 90 Q 203.5 94 200 90 Q 196.5 94 193 90 Z" fill="${C.mouthIn}" stroke="${C.line}" stroke-width="1.4" stroke-linejoin="round"/>
       </g>`;
   }
 
   function head() {
     return `
-      <g id="ahoge" style="transform-origin:200px 72px">
-        <path d="M192 74 Q 192 54 204 44 Q 202 58 212 64 Q 206 70 204 76 Z" fill="${C.fur}" stroke="${C.line}" stroke-width="4" stroke-linejoin="round"/>
+      <g id="ahoge" style="transform-origin:200px 8px">
+        <path d="M194 9 Q 194 -4 203 -10 Q 201 -1 208 3 Q 203 6 203 10 Z" fill="${C.fur}" stroke="${C.line}" stroke-width="${OL}" stroke-linejoin="round"/>
       </g>
       ${ears()}
-      <clipPath id="headClip"><path d="${HEAD}"/></clipPath>
-      <path d="${HEAD}" fill="${C.fur}" stroke="${C.line}" stroke-width="${LW}" stroke-linejoin="round"/>
+      <clipPath id="headClip"><path d="${HEAD_PATH}"/></clipPath>
+      <path d="${HEAD_PATH}" fill="${C.fur}" stroke="${C.line}" stroke-width="${OL}" stroke-linejoin="round"/>
       <g clip-path="url(#headClip)">
-        <!-- ginger forehead with tabby stripes -->
-        <path d="M132 92 Q 200 56 268 92 Q 248 134 200 140 Q 152 134 132 92 Z" fill="${C.ginger}" opacity=".85"/>
-        <path d="M186 82 Q 189 100 192 116 M200 78 L 200 118 M214 82 Q 211 100 208 116" fill="none" stroke="${C.stripe}" stroke-width="4" stroke-linecap="round"/>
-        <path d="M112 136 Q 124 132 132 140 M288 136 Q 276 132 268 140" fill="none" stroke="${C.ginger}" stroke-width="4" stroke-linecap="round"/>
-        <!-- soft muzzle -->
-        <ellipse cx="200" cy="214" rx="38" ry="22" fill="#FFFFFF" opacity=".7"/>
+        <ellipse cx="200" cy="14" rx="52" ry="34" fill="url(#cap)"/>
+        <path d="M193 12 Q 194 22 195 30 M200 10 L 200 31 M207 12 Q 206 22 205 30" fill="none" stroke="${C.gingerDeep}" stroke-width="2" stroke-linecap="round" opacity=".8"/>
         <g id="faceMove">${face()}</g>
       </g>
       <!-- whiskers -->
-      <path d="M96 196 L 120 201 M 98 210 L 121 208 M304 196 L 280 201 M 302 210 L 279 208" stroke="${C.line}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`;
+      <path d="M150 84 L 120 80 M150 89 L 118 90 M151 94 L 122 100 M250 84 L 280 80 M250 89 L 282 90 M249 94 L 278 100"
+        fill="none" stroke="${C.line}" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>`;
   }
 
   function keyboardShell() {
     return `
     <g id="keyboard">
-      <rect x="90" y="290" width="220" height="58" rx="9" fill="#5E574F"/>
-      <rect x="90" y="287" width="220" height="56" rx="9" fill="#ECE7DC" stroke="#5E574F" stroke-width="2.4"/>
+      <rect x="90" y="290" width="220" height="58" rx="9" fill="#2E2B29"/>
+      <rect x="90" y="287" width="220" height="56" rx="9" fill="#ECE7DC" stroke="#2E2B29" stroke-width="3"/>
       <g id="keys"></g>
     </g>`;
   }
 
   function mouse() {
     return `
-    <!-- the mouse points away from her (buttons toward the viewer) -->
     <g id="mouseDev" transform="rotate(180)">
       <path d="M-13 -2 C -13 -16 13 -16 13 -2 L 13 6 C 13 18 -13 18 -13 6 Z"
         fill="#F7F4EE" stroke="#6B645B" stroke-width="2.2"/>
       <path id="mouseBtnL" d="M-11.8 -3 C -11.8 -11.6 -1 -12.3 -1 -12.3 L -1 -1 L -11.8 -1 Z" fill="#F7F4EE"/>
       <path id="mouseBtnR" d="M11.8 -3 C 11.8 -11.6 1 -12.3 1 -12.3 L 1 -1 L 11.8 -1 Z" fill="#F7F4EE"/>
       <path d="M0 -14 L 0 -1 M -12.5 -1 L 12.5 -1" stroke="#6B645B" stroke-width="1.6"/>
-      <rect id="mouseWheel" x="-2" y="-11" width="4" height="6" rx="2" fill="#F0A04B"/>
+      <rect id="mouseWheel" x="-2" y="-11" width="4" height="6" rx="2" fill="#C9A24B"/>
       <path d="M-13 -2 C -13 -16 13 -16 13 -2 L 13 6 C 13 18 -13 18 -13 6 Z" fill="none" stroke="#6B645B" stroke-width="2.2"/>
     </g>`;
   }
 
   function arms() {
-    // fat fluffy front legs; pet.js fills in the paths every frame
+    // long soft front legs; pet.js fills in the paths every frame
     const arm = (s) => `
       <g id="arm${s}">
-        <path class="armOutline" d="" fill="none" stroke="${C.line}" stroke-width="27" stroke-linecap="round"/>
-        <path class="gloveOutline" d="" fill="none" stroke="${C.line}" stroke-width="27" stroke-linecap="round"/>
-        <path class="armFill" d="" fill="none" stroke="${C.fur}" stroke-width="18" stroke-linecap="round"/>
-        <path class="gloveFill" d="" fill="none" stroke="${C.fur}" stroke-width="18" stroke-linecap="round"/>
+        <g mask="url(#legMask)">
+          <path class="armOutline" d="" fill="none" stroke="${C.line}" stroke-width="${26 + OL * 2}" stroke-linecap="round"/>
+          <path class="gloveOutline" d="" fill="none" stroke="${C.line}" stroke-width="${26 + OL * 2}" stroke-linecap="round"/>
+        </g>
+        <path class="armFill" d="" fill="none" stroke="url(#leg)" stroke-width="26" stroke-linecap="round"/>
+        <path class="gloveFill" d="" fill="none" stroke="url(#leg)" stroke-width="26" stroke-linecap="round"/>
         <ellipse class="cuff" cx="0" cy="0" rx="0" ry="0" style="display:none"/>
-        <ellipse class="hand" cx="0" cy="0" rx="15" ry="12" fill="${C.fur}" stroke="${C.line}" stroke-width="4.5"/>
-        <ellipse class="handHi" cx="0" cy="0" rx="4" ry="2.6" fill="#FFFFFF" opacity=".85"/>
+        <ellipse class="hand" cx="0" cy="0" rx="15" ry="10" fill="#F2DDC2" stroke="${C.line}" stroke-width="${OL}"/>
+        <ellipse class="handHi" cx="0" cy="0" rx="5" ry="2.4" fill="#FFF9F0" opacity=".9"/>
       </g>`;
     return arm('L') + arm('R');
   }
@@ -167,12 +180,13 @@
   function build() {
     return `
 <svg id="rig" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" xmlns="http://www.w3.org/2000/svg">
+  ${defs}
   <g id="stage">
     <g id="character" style="transform-origin:200px 340px">
       ${tail()}
       ${body()}
       <g id="headFlip">
-      <g id="head" style="transform-origin:200px 236px">
+      <g id="head" style="transform-origin:200px 112px">
         ${head()}
       </g>
       </g>
@@ -184,5 +198,10 @@
 </svg>`;
   }
 
-  global.QQRig = { build, VB, HAND: { rx: 15, ry: 12 }, FACE_AMP: 0.5, skin: 'mona' };
+  global.QQRig = {
+    build, VB, HAND: { rx: 15, ry: 10 }, FACE_AMP: 0.32,
+    SHOULDER: { L: { x: 172, y: 150 }, R: { x: 228, y: 150 } },
+    REST: { L: { x: 172, y: 296 }, R: { x: 228, y: 296 } },
+    skin: 'mona',
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
