@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>打工秋秋桌宠 设置</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <aside id="side">
+    <div class="sideTitle" data-t="settings"></div>
+    <nav id="nav"></nav>
+    <div class="sideFoot">
+      <img src="../../assets/icon.png" alt="" class="footIcon" />
+      <div>
+        <div class="footName" data-t="appName"></div>
+        <div class="footVer" id="footVer"></div>
+      </div>
+      <button id="quitBtn" class="iconBtn" title="">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </aside>
+  <main id="main"></main>
+  <div id="modal" class="modal hidden">
+    <div class="modalBox">
+      <div class="modalTitle" data-t="pickRunning"></div>
+      <div id="modalList" class="modalList"></div>
+      <div class="modalFoot"><button id="modalCancel" class="btn" data-t="cancel"></button></div>
+    </div>
+  </div>
+  <script src="../shared/i18n.js"></script>
+  <script src="../pet/sound.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

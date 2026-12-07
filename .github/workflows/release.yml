@@ -1,0 +1,75 @@
+name: Build & Release (Windows)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:   # Actions → "Build & Release" → Run workflow: releases the version in package.json
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check uiohook-napi loads
+        run: node -e "require('uiohook-napi'); console.log('uiohook-napi OK')"
+
+      - name: Read version
+        id: ver
+        shell: bash
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Build installer
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Smoke test (packaged app opens its window)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist/win-unpacked -Filter *.exe | Where-Object { $_.Name -notmatch 'Uninstall' } | Select-Object -First 1
+          $env:SMOKE_OUT = "$env:RUNNER_TEMP\smoke.json"
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke-test' -PassThru
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $env:SMOKE_OUT); $i++) { Start-Sleep -Seconds 1 }
+          if (-not $p.HasExited) { Start-Sleep -Seconds 2; if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } }
+          Get-ChildItem "$env:APPDATA" -Recurse -Filter main.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "--- $($_.FullName)"; Get-Content $_.FullName }
+          if (-not (Test-Path $env:SMOKE_OUT)) { throw 'smoke test: app wrote no result' }
+          $r = Get-Content $env:SMOKE_OUT | ConvertFrom-Json
+          Write-Host "smoke result: $(Get-Content $env:SMOKE_OUT)"
+          if (-not $r.pet) { throw 'smoke test: pet window did not open' }
+          # again with GPU acceleration off (the path Windows 10 machines take)
+          Remove-Item $env:SMOKE_OUT
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke-test','--disable-gpu' -PassThru
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $env:SMOKE_OUT); $i++) { Start-Sleep -Seconds 1 }
+          if (-not $p.HasExited) { Start-Sleep -Seconds 2; if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } }
+          if (-not (Test-Path $env:SMOKE_OUT)) { throw 'smoke test (no GPU): app wrote no result' }
+          Write-Host "smoke result (no GPU): $(Get-Content $env:SMOKE_OUT)"
+          if (-not (Get-Content $env:SMOKE_OUT | ConvertFrom-Json).pet) { throw 'smoke test (no GPU): pet window did not open' }
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/*.exe
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: 打工Mona桌宠 ${{ steps.ver.outputs.tag }}
+          make_latest: true
+          body: |
+            ## 下载
+            下载下面的 `DagongMona-*-Windows-x64-setup.exe`，双击安装即可（Windows 10 / 11，64 位）。
+
+            安装包未做代码签名，首次运行如果出现“Windows 已保护你的电脑”，点「更多信息 → 仍要运行」。
+          files: dist/*.exe
