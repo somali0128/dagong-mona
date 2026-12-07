@@ -96,8 +96,8 @@
     // small blue bean
     return `
       <g id="eye${s}" style="transform-origin:${cx}px 100px">
-        <ellipse cx="${cx}" cy="100" rx="10" ry="8.8" fill="${C.eye}"/>
-        <ellipse cx="${cx - 3.2}" cy="97" rx="3.2" ry="2.9" fill="#FFFFFF"/>
+        <ellipse cx="${cx}" cy="100" rx="11.5" ry="10.1" fill="${C.eye}"/>
+        <ellipse cx="${cx - 3.7}" cy="96.5" rx="3.6" ry="3.3" fill="#FFFFFF"/>
       </g>`;
   }
 
