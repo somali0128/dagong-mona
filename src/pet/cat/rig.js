@@ -98,7 +98,7 @@
     const m = s === 'L' ? '' : `transform="translate(${2 * cx} 0) scale(-1 1)"`;
     const rx = 11.5, ry = 10.1, cy = 100;
     const f = (v) => v.toFixed(2);
-    const style = global.QQ_EYE_STYLE || 'corner';
+    const style = global.QQ_EYE_STYLE || 'lid';
     let d;
     if (style === 'lid') {
       // flat all across the top: a relaxed, slightly sleepy look
