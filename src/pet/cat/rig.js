@@ -93,12 +93,34 @@
     + ' C 152 166 116 146 112 116 C 104 112 104 102 112 96 C 114 54 148 22 200 22 Z';
 
   function eye(s, cx) {
-    // small blue bean
+    // blue bean; the top is flat toward the outer corner of the eye (EYE_STYLE 'corner'),
+    // or flat all across (EYE_STYLE 'lid'). Drawn for the left eye and mirrored for the right.
+    const m = s === 'L' ? '' : `transform="translate(${2 * cx} 0) scale(-1 1)"`;
+    const rx = 11.5, ry = 10.1, cy = 100;
+    const f = (v) => v.toFixed(2);
+    const style = global.QQ_EYE_STYLE || 'corner';
+    let d;
+    if (style === 'lid') {
+      // flat all across the top: a relaxed, slightly sleepy look
+      const yc = cy - ry * 0.5, xo = rx * Math.sqrt(1 - 0.25);
+      d = `M${f(cx - xo)} ${f(yc)} L ${f(cx + xo)} ${f(yc)} A ${rx} ${ry} 0 1 1 ${f(cx - xo)} ${f(yc)} Z`;
+    } else if (style === 'slant') {
+      // straight lid, a touch lower toward the nose (Mona's real-life "hmph")
+      const o = { x: cx - rx * 0.66, y: cy - ry * 0.75 }, i = { x: cx + rx * 0.9, y: cy - ry * 0.44 };
+      d = `M${f(o.x)} ${f(o.y)} L ${f(i.x)} ${f(i.y)} A ${rx} ${ry} 0 1 1 ${f(o.x)} ${f(o.y)} Z`;
+    } else {
+      // flat near the outer corner, still round toward the nose
+      const yf = cy - ry * 0.55, xo = rx * Math.sqrt(1 - 0.55 * 0.55);
+      const e = { x: cx + rx * 0.92, y: cy - ry * 0.39 };
+      d = `M${f(cx - xo)} ${f(yf)} L ${f(cx)} ${f(yf)} C ${f(cx + 4)} ${f(yf)} ${f(cx + rx * 0.7)} ${f(cy - ry * 0.8)} ${f(e.x)} ${f(e.y)}`
+        + ` A ${rx} ${ry} 0 1 1 ${f(cx - xo)} ${f(yf)} Z`;
+    }
+    const hy = 98.5;
     return `
-      <g id="eye${s}" style="transform-origin:${cx}px 100px">
-        <ellipse cx="${cx}" cy="100" rx="11.5" ry="10.1" fill="${C.eye}"/>
-        <ellipse cx="${cx - 3.7}" cy="96.5" rx="3.6" ry="3.3" fill="#FFFFFF"/>
-      </g>`;
+      <g id="eye${s}" style="transform-origin:${cx}px 100px"><g ${m}>
+        <path d="${d}" fill="${C.eye}" stroke="${C.eye}" stroke-width="1" stroke-linejoin="round"/>
+        <ellipse cx="${cx + 2.6}" cy="${hy}" rx="3.2" ry="2.9" fill="#FFFFFF"/>
+      </g></g>`;
   }
 
   function face() {
@@ -111,10 +133,11 @@
       <g id="eyes">${eye('L', 178)}${eye('R', 222)}</g>
       <path d="M194 110 Q 200 107 206 110 Q 203 115 200 116 Q 197 115 194 110 Z" fill="${C.nose}"/>
       <g id="mouth">
-        <path id="mouthIdle" d="M189 118 Q 194.5 125 200 118 Q 205.5 125 211 118" fill="none" stroke="${C.line}" stroke-width="3" ${R}/>
+        <!-- a little 人-shaped mouth under the nose -->
+        <path id="mouthIdle" d="M190 126 Q 196 123.5 200 117 Q 204 123.5 210 126" fill="none" stroke="${C.line}" stroke-width="3" ${R}/>
         <g id="mouthOpen" style="display:none">
-          <path d="M188 117 Q 194 121 200 117 Q 206 121 212 117 Q 210 134 200 136 Q 190 134 188 117 Z" fill="${C.mouthIn}" stroke="${C.line}" stroke-width="3" ${R}/>
-          <path d="M193 129 Q 200 124 207 129 Q 204 135 200 135 Q 196 135 193 129 Z" fill="${C.tongue}"/>
+          <path d="M189 125 Q 196 122 200 117 Q 204 122 211 125 Q 209 137 200 138 Q 191 137 189 125 Z" fill="${C.mouthIn}" stroke="${C.line}" stroke-width="3" ${R}/>
+          <path d="M193 131 Q 200 126 207 131 Q 204 137 200 137 Q 196 137 193 131 Z" fill="${C.tongue}"/>
         </g>
       </g>`;
   }
