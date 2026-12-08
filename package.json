@@ -1,7 +1,7 @@
 {
   "name": "dagong-mona",
   "productName": "打工Mona桌宠",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "打工Mona桌宠 — 小猫 Mona 陪你敲键盘、用鼠标的 Windows 桌宠",
   "main": "src/main.js",
   "author": "Soma Li",
