@@ -130,7 +130,7 @@
       <ellipse cx="240" cy="122" rx="15" ry="8" fill="${C.blush}" opacity=".55"/>
       <!-- cheek stripes -->
       <path d="M128 112 L 146 113 M126 122 L 144 121 M272 112 L 254 113 M274 122 L 256 121" fill="none" stroke="${C.stripe}" stroke-width="4" ${R}/>
-      <g id="eyes">${eye('L', 178)}${eye('R', 222)}</g>
+      <g id="eyes">${eye('L', 173)}${eye('R', 227)}</g>
       <path d="M194 110 Q 200 107 206 110 Q 203 115 200 116 Q 197 115 194 110 Z" fill="${C.nose}"/>
       <g id="mouth">
         <!-- a little 人-shaped mouth under the nose -->
